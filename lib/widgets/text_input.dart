@@ -4,7 +4,12 @@ import 'package:client/theme/app_texts_sizes.dart';
 import 'package:flutter/material.dart';
 
 class TextInput extends StatelessWidget {
-  const TextInput({super.key});
+  final TextEditingController controller;
+
+  const TextInput({
+    super.key,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +25,7 @@ class TextInput extends StatelessWidget {
           ),
         ),
         TextField(
+          controller: controller,
           style: const TextStyle(color: AppColors.text),
           decoration: InputDecoration(
             hintText: 'Ton pseudo',

@@ -5,19 +5,33 @@ import 'package:flutter/material.dart';
 
 class EmojieCard extends StatelessWidget {
   final String emoji;
+  final bool isSelected;
+  final VoidCallback onPressed;
 
   const EmojieCard({
     super.key,
     required this.emoji,
+    required this.onPressed,
+    required this.isSelected,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.all(8),
+        backgroundColor: isSelected
+          ? AppColors.primaryTransparent
+          : AppColors.card,
+        side: BorderSide(
+          color: isSelected
+              ? AppColors.primary
+              : Colors.transparent,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+        ),
       ),
       child: Text(
         emoji,

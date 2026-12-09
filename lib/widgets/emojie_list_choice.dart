@@ -5,7 +5,14 @@ import 'package:client/widgets/emojie_card.dart';
 import 'package:flutter/material.dart';
 
 class EmojieListChoice extends StatelessWidget {
-  const EmojieListChoice({super.key});
+  final String? selectedEmoji;
+  final ValueChanged<String> onEmojiSelected;
+
+  const EmojieListChoice({
+    super.key,
+    required this.selectedEmoji,
+    required this.onEmojiSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +36,13 @@ class EmojieListChoice extends StatelessWidget {
                   alignment: WrapAlignment.spaceBetween,
                   runSpacing: 8,
                   children: avatars.map((emoji) {
-                    return EmojieCard(emoji: emoji);
+                    return EmojieCard(
+                      emoji: emoji,
+                      isSelected: emoji == selectedEmoji,
+                      onPressed: () {
+                        onEmojiSelected(emoji);
+                      },
+                    );
                   }).toList(),
                 ),
               ),
