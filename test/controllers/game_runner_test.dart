@@ -119,4 +119,19 @@ void main() {
     expect(game.players[0].totalTimeouts, 0);
     expect(game.players[0].lastAction, isNot('Exclu'));
   });
+
+  test('beforeNextHand est appelée après chaque main', () async {
+    final game = makeGame(
+      human: false,
+      stack: 1000,
+      smallBlind: 10,
+      bigBlind: 20,
+    );
+    var calls = 0;
+    final runner = makeRunner(game)..beforeNextHand = () async => calls++;
+
+    await runner.run(maxHands: 2);
+
+    expect(calls, 2);
+  });
 }

@@ -31,6 +31,9 @@ class GameRunner {
   // Rempas accordé au joueur pour agir (30 s)
   final Duration turnTimeout;
 
+  // Étape avant la pause entre 2 mains
+  Future<void> Function()? beforeNextHand;
+
   bool _stopped = false;
   Completer<void>? _humanWait;
 
@@ -49,7 +52,11 @@ class GameRunner {
       await _playShowdown();
       if (_stopped) return;
 
-      if (!game.isGameOver) await _pause(betweenHands);
+      if (!game.isGameOver) {
+        await beforeNextHand?.call();
+        if (_stopped) return;
+        await _pause(betweenHands);
+      }
     }
   }
 
@@ -85,28 +92,28 @@ class GameRunner {
     _humanWait = wait;
 
     void onChange() {
-        if (game.actionCount != actionsBefore && !wait.isCompleted){
-            wait.complete();
-        }
+      if (game.actionCount != actionsBefore && !wait.isCompleted) {
+        wait.complete();
+      }
     }
 
     game.addListener(onChange);
     try {
-        await wait.future.timeout(turnTimeout);
+      await wait.future.timeout(turnTimeout);
     } on TimeoutException {
-        if (!_stopped) game.timeOutCurrentPlayer();
+      if (!_stopped) game.timeOutCurrentPlayer();
     } finally {
-        game.removeListener(onChange);
-        _humanWait = null;
+      game.removeListener(onChange);
+      _humanWait = null;
     }
   }
 
   // Révèle les mains une par une
   Future<void> _playShowdown() async {
     while (!_stopped && !game.handFinished) {
-        await _pause(revealDelay);
-        if (_stopped) return;
-        game.revealNextHand();
+      await _pause(revealDelay);
+      if (_stopped) return;
+      game.revealNextHand();
     }
   }
 
